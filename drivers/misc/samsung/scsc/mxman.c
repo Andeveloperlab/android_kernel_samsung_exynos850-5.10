@@ -728,7 +728,9 @@ static int wait_for_mm_msg_halt_rsp(struct mxman *mxman)
 static int coredump_helper(void)
 {
 	int r;
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 4, 0))
 	int i;
+#endif
 	static char mdbin[128];
 
 	/* Determine path to moredump helper script */
@@ -3215,7 +3217,7 @@ static int _mx_exec(char *prog, int wait_exec)
 }
 #endif
 
-#if defined(CONFIG_SCSC_PRINTK) && !defined(CONFIG_SCSC_WLBTD)
+#if defined(CONFIG_SCSC_PRINTK) && !defined(CONFIG_SCSC_WLBTD) && (LINUX_VERSION_CODE < KERNEL_VERSION(5, 4, 0))
 static int __stat(const char *file)
 {
 	struct kstat stat;
@@ -3234,10 +3236,10 @@ static int __stat(const char *file)
 int mx140_log_dump(void)
 {
 #ifdef CONFIG_SCSC_PRINTK
-	int r;
 # ifdef CONFIG_SCSC_WLBTD
-	r = schedule_work(&wlbtd_work);
-# else
+	return schedule_work(&wlbtd_work);
+# elif (LINUX_VERSION_CODE < KERNEL_VERSION(5, 4, 0))
+	int r;
 	char mxlbin[128];
 
 	r = mx140_exe_path(NULL, mxlbin, sizeof(mxlbin), "mx_logger_dump.sh");
@@ -3254,14 +3256,15 @@ int mx140_log_dump(void)
 			return r;
 		}
 		SCSC_TAG_INFO(MXMAN, "Invoking mx_logger_dump.sh UHM\n");
-#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 4, 0))
 		r = _mx_exec(mxlbin, UMH_WAIT_EXEC);
 		if (r)
 			SCSC_TAG_ERR(MXMAN, "mx_logger_dump.sh err:%d\n", r);
-#endif
 	}
-# endif /* CONFIG_SCSC_WLBTD */
 	return r;
+# else
+	/* Without wlbtd there is nothing to launch the script on 5.4+ */
+	return 0;
+# endif /* CONFIG_SCSC_WLBTD */
 #else
 	return 0;
 #endif
