@@ -3218,8 +3218,9 @@ static int decon_ioctl(struct fb_info *info, unsigned int cmd,
 		argp = (struct decon_win_config_data __user *)arg;
 		DPU_EVENT_LOG(DPU_EVT_WIN_CONFIG, &decon->sd, ktime_set(0, 0));
 		decon_systrace(decon, 'C', "decon_win_config", 1);
-		if (copy_from_user(&win_data, (struct decon_win_config_data __user *)arg,
-			sizeof(struct decon_win_config_data))) {
+		if (copy_from_user(&win_data,
+				   (struct decon_win_config_data __user *)arg,
+				   sizeof(struct decon_win_config_data))) {
 			ret = -EFAULT;
 			break;
 		}
@@ -3228,7 +3229,8 @@ static int decon_ioctl(struct fb_info *info, unsigned int cmd,
 		if (ret)
 			break;
 
-		if (copy_to_user((void __user *)arg, &win_data, _IOC_SIZE(cmd))) {
+		if (copy_to_user((void __user *)arg, &win_data,
+				 _IOC_SIZE(cmd))) {
 			ret = -EFAULT;
 			break;
 		}
