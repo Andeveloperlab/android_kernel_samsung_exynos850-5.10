@@ -422,13 +422,9 @@ int enable_sensor_vdd(void)
 	shub_infof();
 
 	if (shub_data->sensor_vdd_regulator) {
-		if (regulator_is_enabled(shub_data->sensor_vdd_regulator) == 0) {
-			ret = regulator_enable(shub_data->sensor_vdd_regulator);
-			if (ret)
-				shub_err("sensor vdd regulator enable failed, ret = %d", ret);
-		} else {
-			shub_info("sensor vdd regulator is already enabled");
-		}
+		ret = regulator_enable(shub_data->sensor_vdd_regulator);
+		if (ret)
+			shub_err("sensor vdd regulator enable failed, ret = %d", ret);
 	} else if (shub_data->sensor_ldo_en) {
 		ret = gpio_request(shub_data->sensor_ldo_en, "sensor_ldo_en");
 		if (ret < 0) {
@@ -458,13 +454,9 @@ int disable_sensor_vdd(void)
 	shub_infof();
 
 	if (shub_data->sensor_vdd_regulator) {
-		if (regulator_is_enabled(shub_data->sensor_vdd_regulator)) {
-			ret = regulator_disable(shub_data->sensor_vdd_regulator);
-			if (ret)
-				shub_err("sensor vdd regulator disable failed, ret = %d", ret);
-		} else {
-			shub_info("sensor vdd regulator is already disabled");
-		}
+		ret = regulator_disable(shub_data->sensor_vdd_regulator);
+		if (ret)
+			shub_err("sensor vdd regulator disable failed, ret = %d", ret);
 	} else if (shub_data->sensor_ldo_en) {
 		ret = gpio_request(shub_data->sensor_ldo_en, "sensor_ldo_en");
 		if (ret < 0) {
