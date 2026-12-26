@@ -874,8 +874,15 @@ static void set_sensor_probe_state(void)
 	memcpy(sensor_manager->scontext_probe_state, &system_info->scan_scontext_probe,
 	       sizeof(sensor_manager->scontext_probe_state));
 
+	/*
+	 * Keep SENSOR_TYPE_LIGHT as the hub reports it. Frames from the hub are
+	 * parsed per sensor, and parsing_bypass_data()/parsing_meta_data()
+	 * return an error for a type without a sensor instance, which drops the
+	 * rest of that frame, including events of other sensors (accelerometer)
+	 * batched after it. The physical light sensor is hidden from userspace
+	 * in get_total_sensor_spec() instead.
+	 */
 	sensor_manager->sensor_probe_state[0] |= (1ULL << SENSOR_TYPE_LIGHT_AUTOBRIGHTNESS);
-	sensor_manager->sensor_probe_state[0] &= ~(1ULL << SENSOR_TYPE_LIGHT);
 
 	shub_info("sensor probe state : 0x%llx, 0x%llx, scontext probe state : 0x%llx, 0x%llx",
 		  sensor_manager->sensor_probe_state[0], sensor_manager->sensor_probe_state[1],
@@ -953,6 +960,10 @@ unsigned int get_total_sensor_spec(char *buf)
 
 	for (type = 0 ; type < SENSOR_TYPE_MAX ; type++) {
 		struct shub_sensor *sensor = get_sensor(type);
+
+		/* camera based auto_brightness replaces the physical light sensor for the HAL */
+		if (type == SENSOR_TYPE_LIGHT && get_sensor(SENSOR_TYPE_LIGHT_AUTOBRIGHTNESS))
+			continue;
 
 		if (sensor && sensor->spec.uid == type) {
 			memcpy(buf + len, &sensor->spec, sizeof(sensor->spec));
